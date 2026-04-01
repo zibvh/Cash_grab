@@ -1,0 +1,39 @@
+{
+  "Version": 1,
+  "Hash": "KKYag4vRN2jWaNQF+/Enyx6c4vqK6ix88qOaAEs7GH8=",
+  "Source": "LoanApp",
+  "BasePath": "_content/LoanApp",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "LoanApp\\wwwroot",
+      "Source": "LoanApp",
+      "ContentRoot": "C:\\Users\\pc\\Desktop\\cashg\\wwwroot\\",
+      "BasePath": "_content/LoanApp",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "C:\\Users\\pc\\Desktop\\cashg\\wwwroot\\index.html",
+      "SourceId": "LoanApp",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\pc\\Desktop\\cashg\\wwwroot\\",
+      "BasePath": "_content/LoanApp",
+      "RelativePath": "index.html",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\index.html"
+    }
+  ]
+}

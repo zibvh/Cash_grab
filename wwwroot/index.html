@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoanApp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#0f1117; --surface:#181c27; --surface2:#1f2435; --border:#2a2f42;
+      --ink:#e8eaf0; --muted:#6b7280; --accent:#4f8ef7; --accent-d:#3a6fd4;
+      --green:#22c55e; --red:#ef4444; --yellow:#f59e0b; --radius:10px;
+    }
+    body { font-family:'Sora',sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; }
+    ::-webkit-scrollbar{width:6px} ::-webkit-scrollbar-track{background:var(--bg)} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+    .page{display:none} .page.active{display:block}
+
+    /* AUTH */
+    .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 60% 20%,#1a2240 0%,var(--bg) 60%)}
+    .auth-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px;width:100%;max-width:420px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+    .auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+    .auth-logo span{font-size:1.3rem;font-weight:700;letter-spacing:-.02em}
+    .auth-box h2{font-size:1.4rem;font-weight:600;margin-bottom:6px}
+    .auth-box p.sub{font-size:.85rem;color:var(--muted);margin-bottom:24px}
+    .fg{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+    label{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+    input{background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:11px 14px;font-family:inherit;font-size:.9rem;color:var(--ink);outline:none;transition:border-color .2s}
+    input:focus{border-color:var(--accent)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 20px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;font-size:.88rem;font-weight:600;transition:all .15s}
+    .btn-full{width:100%;margin-top:6px}
+    .btn-primary{background:var(--accent);color:#fff} .btn-primary:hover{background:var(--accent-d)}
+    .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)} .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+    .btn-danger{background:#2d1515;color:var(--red);border:1px solid #4a1f1f} .btn-danger:hover{background:#3d1a1a}
+    .btn-success{background:#0f2d1a;color:var(--green);border:1px solid #1a4a28} .btn-success:hover{background:#152e1e}
+    .btn-warn{background:#2d2010;color:var(--yellow);border:1px solid #4a3415}
+    .btn-sm{font-size:.78rem;padding:6px 12px}
+    .auth-switch{text-align:center;margin-top:20px;font-size:.82rem;color:var(--muted)}
+    .auth-switch a{color:var(--accent);cursor:pointer;text-decoration:none} .auth-switch a:hover{text-decoration:underline}
+    .alert{border-radius:8px;padding:11px 14px;font-size:.85rem;margin-bottom:16px;display:none}
+    .alert.show{display:block}
+    .alert-err{background:#2d1515;color:#fca5a5;border:1px solid #4a1f1f}
+    .alert-ok{background:#0f2d1a;color:#86efac;border:1px solid #1a4a28}
+
+    /* SHELL */
+    .shell{display:flex;min-height:100vh}
+    .sidebar{width:230px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 0;position:fixed;top:0;left:0;bottom:0;z-index:10}
+    .sidebar-logo{display:flex;align-items:center;gap:9px;padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:12px}
+    .sidebar-logo span{font-weight:700;font-size:1.1rem;letter-spacing:-.02em}
+    .nav-section{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:12px 20px 4px}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;font-size:.87rem;font-weight:500;color:var(--muted);transition:all .15s;border-left:3px solid transparent}
+    .nav-item:hover{color:var(--ink);background:var(--surface2)}
+    .nav-item.active{color:var(--accent);border-left-color:var(--accent);background:var(--surface2)}
+    .sidebar-footer{margin-top:auto;padding:16px 20px;border-top:1px solid var(--border)}
+    .user-chip{display:flex;align-items:center;gap:9px;background:var(--surface2);border-radius:8px;padding:10px}
+    .avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff;flex-shrink:0}
+    .user-chip-info{flex:1;min-width:0}
+    .user-chip-info strong{font-size:.82rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .user-chip-info small{font-size:.7rem;color:var(--muted)}
+    .logout-btn{background:none;border:none;cursor:pointer;color:var(--muted);padding:2px} .logout-btn:hover{color:var(--red)}
+    .main{margin-left:230px;flex:1;padding:32px 28px}
+    @media(max-width:700px){.sidebar{display:none}.main{margin-left:0;padding:20px 14px}}
+    .ph{margin-bottom:24px} .ph h1{font-size:1.5rem;font-weight:700;letter-spacing:-.02em} .ph p{font-size:.85rem;color:var(--muted);margin-top:4px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:18px}
+    .card h3{font-size:1rem;font-weight:600;margin-bottom:14px}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:22px}
+    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+    .stat-card .sv{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:500;color:var(--accent)}
+    .stat-card .sl{font-size:.75rem;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
+    .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media(max-width:500px){.fgrid{grid-template-columns:1fr}}
+    .fgrid .full{grid-column:1/-1}
+    .form-actions{margin-top:18px;display:flex;gap:10px}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:.85rem}
+    th{padding:10px 12px;text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--border)}
+    td{padding:12px;border-bottom:1px solid var(--border);vertical-align:middle}
+    tr:last-child td{border-bottom:none} tr:hover td{background:var(--surface2)}
+    .badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+    .b-pending{background:#2d2010;color:var(--yellow)} .b-approved{background:#0f2d1a;color:var(--green)} .b-rejected{background:#2d1515;color:var(--red)}
+    .b-admin{background:#1a1f3a;color:var(--accent)} .b-user{background:var(--surface2);color:var(--muted)}
+    .mono{font-family:'JetBrains Mono',monospace;font-size:.82rem}
+    .rate-badge{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:.85rem}
+    .rate-badge strong{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:1.1rem}
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;align-items:center;justify-content:center;padding:20px}
+    .overlay.show{display:flex}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;max-width:480px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+    .modal h3{font-size:1.1rem;font-weight:600;margin-bottom:18px}
+    .modal-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:.85rem}
+    .modal-row:last-child{border:none} .modal-row span:first-child{color:var(--muted)}
+    .modal-actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+    .empty{text-align:center;padding:48px 0;color:var(--muted);font-size:.85rem}
+    .tab-pane{display:none} .tab-pane.active-tab{display:block}
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="page-login" class="page active">
+  <div class="auth-wrap"><div class="auth-box">
+    <div class="auth-logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#4f8ef7"/><path d="M8 22l6-9 5 6 4-5 1 8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>LoanApp</span>
+    </div>
+    <h2>Welcome back</h2>
+    <p class="sub">Sign in to your account</p>
+    <div id="loginAlert" class="alert"></div>
+    <div class="fg"><label>Email</label><input id="lEmail" type="email" placeholder="you@email.com" /></div>
+    <div class="fg"><label>Password</label><input id="lPassword" type="password" placeholder="••••••••" /></div>
+    <button class="btn btn-primary btn-full" onclick="login()">Sign In</button>
+    <div class="auth-switch">No account? <a onclick="showPage('page-register')">Create one</a></div>
+  </div></div>
+</div>
+
+<!-- REGISTER -->
+<div id="page-register" class="page">
+  <div class="auth-wrap"><div class="auth-box">
+    <div class="auth-logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#4f8ef7"/><path d="M8 22l6-9 5 6 4-5 1 8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>LoanApp</span>
+    </div>
+    <h2>Create account</h2>
+    <p class="sub">Start your loan application today</p>
+    <div id="regAlert" class="alert"></div>
+    <div class="fg"><label>Full Name</label><input id="rName" type="text" placeholder="Amaka Johnson" /></div>
+    <div class="fg"><label>Email</label><input id="rEmail" type="email" placeholder="you@email.com" /></div>
+    <div class="fg"><label>Password</label><input id="rPassword" type="password" placeholder="Min. 6 characters" /></div>
+    <button class="btn btn-primary btn-full" onclick="register()">Create Account</button>
+    <div class="auth-switch">Already have an account? <a onclick="showPage('page-login')">Sign in</a></div>
+  </div></div>
+</div>
+
+<!-- APP SHELL -->
+<div id="page-app" class="page">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#4f8ef7"/><path d="M8 22l6-9 5 6 4-5 1 8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>LoanApp</span>
+      </div>
+      <div id="nav-user">
+        <div class="nav-section">My Account</div>
+        <div class="nav-item" id="nav-apply" onclick="switchTab('tab-apply')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Apply for Loan
+        </div>
+        <div class="nav-item" id="nav-myloans" onclick="switchTab('tab-my-loans')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>My Loans
+        </div>
+      </div>
+      <div id="nav-admin" style="display:none">
+        <div class="nav-section">Admin</div>
+        <div class="nav-item" id="nav-adminloans" onclick="switchTab('tab-admin-loans')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17H5a2 2 0 0 0-2 2v0a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v0a2 2 0 0 0-2-2h-4"/><rect x="9" y="3" width="6" height="14" rx="1"/></svg>All Loans
+        </div>
+        <div class="nav-item" id="nav-users" onclick="switchTab('tab-admin-users')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users
+        </div>
+        <div class="nav-item" id="nav-settings" onclick="switchTab('tab-admin-settings')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 0 0 4.93 19.07M19.07 19.07A10 10 0 0 0 4.93 4.93"/></svg>Settings
+        </div>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="avatar" id="sidebarAvatar">A</div>
+          <div class="user-chip-info">
+            <strong id="sidebarName">—</strong>
+            <small id="sidebarRole">—</small>
+          </div>
+          <button class="logout-btn" onclick="logout()" title="Sign out">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- APPLY -->
+      <div id="tab-apply" class="tab-pane">
+        <div class="ph"><h1>Apply for a Loan</h1><p>The admin-set interest rate is applied automatically.</p></div>
+        <div class="card" style="margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span style="font-size:.82rem;color:var(--muted)">Current interest rate:</span>
+            <div class="rate-badge">📊 <strong id="displayRate">—</strong> % p.a.</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Loan Details</h3>
+          <div id="applyAlert" class="alert"></div>
+          <div class="fgrid">
+            <div class="fg"><label>Amount (₦)</label><input id="aAmount" type="number" placeholder="500000" min="1" oninput="previewCalc()" /></div>
+            <div class="fg"><label>Term (months)</label><input id="aTerm" type="number" placeholder="12" min="1" max="360" oninput="previewCalc()" /></div>
+            <div class="fg full"><label>Purpose</label><input id="aPurpose" type="text" placeholder="e.g. Business expansion" /></div>
+          </div>
+          <div id="previewBox" style="display:none;margin-top:16px">
+            <div class="stats">
+              <div class="stat-card"><div class="sv" id="pvMonthly">—</div><div class="sl">Monthly Payment</div></div>
+              <div class="stat-card"><div class="sv" id="pvTotal">—</div><div class="sl">Total Payment</div></div>
+              <div class="stat-card"><div class="sv" id="pvInterest">—</div><div class="sl">Total Interest</div></div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="applyLoan()">Submit Application</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MY LOANS -->
+      <div id="tab-my-loans" class="tab-pane">
+        <div class="ph"><h1>My Loans</h1><p>All your loan applications and their current status.</p></div>
+        <div class="card"><div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Amount</th><th>Rate</th><th>Term</th><th>Monthly</th><th>Purpose</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="myLoansBody"></tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <!-- ADMIN LOANS -->
+      <div id="tab-admin-loans" class="tab-pane">
+        <div class="ph"><h1>All Loans</h1><p>Full loan management — approve, reject, edit, delete.</p></div>
+        <div class="card"><div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Applicant</th><th>Amount</th><th>Rate</th><th>Monthly</th><th>Term</th><th>Purpose</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="adminLoansBody"></tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <!-- ADMIN USERS -->
+      <div id="tab-admin-users" class="tab-pane">
+        <div class="ph"><h1>Users</h1><p>View all registered users and manage roles.</p></div>
+        <div class="card"><div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <!-- ADMIN SETTINGS -->
+      <div id="tab-admin-settings" class="tab-pane">
+        <div class="ph"><h1>Settings</h1><p>Configure the global interest rate for all new loans.</p></div>
+        <div class="card" style="max-width:400px">
+          <h3>Interest Rate</h3>
+          <p style="font-size:.83rem;color:var(--muted);margin-bottom:16px">This rate applies to every new loan. Existing loans keep their original rate.</p>
+          <div id="settingsAlert" class="alert"></div>
+          <div class="fg"><label>Annual Interest Rate (%)</label><input id="sRate" type="number" placeholder="15" min="0" max="100" step="0.1" /></div>
+          <div class="form-actions"><button class="btn btn-primary" onclick="saveRate()">Save Rate</button></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- VIEW LOAN MODAL -->
+<div class="overlay" id="loanModal" onclick="maybeClose('loanModal',event)">
+  <div class="modal">
+    <h3 id="loanModalTitle">Loan Details</h3>
+    <div id="loanModalBody"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('loanModal')">Close</button></div>
+  </div>
+</div>
+
+<!-- EDIT LOAN MODAL -->
+<div class="overlay" id="editModal" onclick="maybeClose('editModal',event)">
+  <div class="modal">
+    <h3>Edit Loan</h3>
+    <div id="editAlert" class="alert"></div>
+    <input type="hidden" id="editId" />
+    <div class="fgrid">
+      <div class="fg"><label>Amount (₦)</label><input id="editAmount" type="number" /></div>
+      <div class="fg"><label>Term (months)</label><input id="editTerm" type="number" /></div>
+      <div class="fg full"><label>Purpose</label><input id="editPurpose" /></div>
+      <div class="fg full" id="editRateGroup" style="display:none">
+        <label>Interest Rate % (Admin override)</label>
+        <input id="editRate" type="number" step="0.1" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="submitEdit()">Save Changes</button>
+      <button class="btn btn-ghost" onclick="closeModal('editModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:5000';
+let token = localStorage.getItem('loan_token') || '';
+let currentUser = null;
+let currentRate = 15;
+
+(async () => {
+  if (token) { const ok = await loadMe(); if (ok) { enterApp(); return; } }
+  showPage('page-login');
+})();
+
+async function api(method, path, body) {
+  const res = await fetch(API + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  let data; try { data = await res.json(); } catch { data = {}; }
+  return { ok: res.ok, data };
+}
+
+async function register() {
+  const { ok, data } = await api('POST', '/auth/register', { FullName: v('rName'), Email: v('rEmail'), Password: v('rPassword') });
+  if (!ok) return flash('regAlert', data.message || 'Registration failed.', 'err');
+  token = data.token; localStorage.setItem('loan_token', token); currentUser = data.user; enterApp();
+}
+
+async function login() {
+  const { ok, data } = await api('POST', '/auth/login', { Email: v('lEmail'), Password: v('lPassword') });
+  if (!ok) return flash('loginAlert', 'Invalid email or password.', 'err');
+  token = data.token; localStorage.setItem('loan_token', token); currentUser = data.user; enterApp();
+}
+
+async function loadMe() {
+  const { ok, data } = await api('GET', '/auth/me');
+  if (!ok) return false; currentUser = data; return true;
+}
+
+function logout() {
+  token = ''; currentUser = null; localStorage.removeItem('loan_token'); showPage('page-login');
+}
+
+async function enterApp() {
+  showPage('page-app');
+  document.getElementById('sidebarName').textContent = currentUser.fullName;
+  document.getElementById('sidebarRole').textContent = currentUser.role;
+  document.getElementById('sidebarAvatar').textContent = currentUser.fullName[0].toUpperCase();
+  const isAdmin = currentUser.role === 'Admin';
+  document.getElementById('nav-admin').style.display = isAdmin ? 'block' : 'none';
+  document.getElementById('nav-user').style.display = isAdmin ? 'none' : 'block';
+  const { data: s } = await api('GET', '/admin/settings');
+  currentRate = s.interestRate ?? 15;
+  document.getElementById('displayRate').textContent = currentRate;
+  if (isAdmin) { document.getElementById('sRate').value = currentRate; switchTab('tab-admin-loans'); }
+  else switchTab('tab-apply');
+}
+
+const navMap = { 'tab-apply':'nav-apply','tab-my-loans':'nav-myloans','tab-admin-loans':'nav-adminloans','tab-admin-users':'nav-users','tab-admin-settings':'nav-settings' };
+function switchTab(id) {
+  document.querySelectorAll('.tab-pane').forEach(t => t.classList.remove('active-tab'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pane = document.getElementById(id); if (pane) pane.classList.add('active-tab');
+  const nav = navMap[id]; if (nav) { const el = document.getElementById(nav); if (el) el.classList.add('active'); }
+  if (id === 'tab-my-loans') loadMyLoans();
+  if (id === 'tab-admin-loans') loadAdminLoans();
+  if (id === 'tab-admin-users') loadUsers();
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+async function applyLoan() {
+  const { ok, data } = await api('POST', '/loans', { Amount: parseFloat(v('aAmount')), TermMonths: parseInt(v('aTerm')), Purpose: v('aPurpose') });
+  if (!ok) return flash('applyAlert', data.message || 'Failed.', 'err');
+  flash('applyAlert', `Loan #${data.id} submitted! Monthly: ${fmt(data.monthlyPayment)}`, 'ok');
+  ['aAmount','aTerm','aPurpose'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('previewBox').style.display = 'none';
+}
+
+async function previewCalc() {
+  const amount = parseFloat(v('aAmount')), term = parseInt(v('aTerm'));
+  if (!amount || !term || amount <= 0 || term <= 0) return;
+  const { ok, data } = await api('GET', `/calculate?amount=${amount}&rate=${currentRate}&months=${term}`);
+  if (!ok) return;
+  document.getElementById('pvMonthly').textContent = fmt(data.monthlyPayment);
+  document.getElementById('pvTotal').textContent   = fmt(data.totalPayment);
+  document.getElementById('pvInterest').textContent= fmt(data.totalInterest);
+  document.getElementById('previewBox').style.display = 'block';
+}
+
+async function loadMyLoans() {
+  const { ok, data } = await api('GET', '/loans');
+  const tb = document.getElementById('myLoansBody');
+  if (!ok || !data.length) { tb.innerHTML = '<tr><td colspan="8"><div class="empty">No loans yet.</div></td></tr>'; return; }
+  tb.innerHTML = data.map(l => `<tr>
+    <td class="mono">#${l.id}</td><td class="mono">${fmt(l.amount)}</td>
+    <td class="mono">${l.annualInterestRate}%</td><td>${l.termMonths}mo</td>
+    <td class="mono">${fmt(l.monthlyPayment)}</td>
+    <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.purpose}</td>
+    <td><span class="badge b-${l.status.toLowerCase()}">${l.status}</span></td>
+    <td><div style="display:flex;gap:6px">
+      <button class="btn btn-ghost btn-sm" onclick='viewLoan(${JSON.stringify(l)},false)'>View</button>
+      ${l.status==='Pending'?`<button class="btn btn-warn btn-sm" onclick='openEdit(${JSON.stringify(l)},false)'>Edit</button>`:''}
+    </div></td>
+  </tr>`).join('');
+}
+
+async function loadAdminLoans() {
+  const { ok, data } = await api('GET', '/loans');
+  const tb = document.getElementById('adminLoansBody');
+  if (!ok || !data.length) { tb.innerHTML = '<tr><td colspan="9"><div class="empty">No loans yet.</div></td></tr>'; return; }
+  tb.innerHTML = data.map(l => `<tr>
+    <td class="mono">#${l.id}</td>
+    <td><div style="font-size:.85rem;font-weight:500">${l.userName}</div><div style="font-size:.75rem;color:var(--muted)">${l.userEmail}</div></td>
+    <td class="mono">${fmt(l.amount)}</td><td class="mono">${l.annualInterestRate}%</td>
+    <td class="mono">${fmt(l.monthlyPayment)}</td><td>${l.termMonths}mo</td>
+    <td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.purpose}</td>
+    <td><span class="badge b-${l.status.toLowerCase()}">${l.status}</span></td>
+    <td><div style="display:flex;gap:5px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick='viewLoan(${JSON.stringify(l)},true)'>View</button>
+      <button class="btn btn-warn btn-sm" onclick='openEdit(${JSON.stringify(l)},true)'>Edit</button>
+      ${l.status==='Pending'?`<button class="btn btn-success btn-sm" onclick="setStatus(${l.id},'Approved')">✓</button><button class="btn btn-danger btn-sm" onclick="setStatus(${l.id},'Rejected')">✗</button>`:''}
+      <button class="btn btn-danger btn-sm" onclick="deleteLoan(${l.id})">Del</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+async function setStatus(id, status) {
+  await api('PUT', `/loans/${id}/status`, { Status: status }); loadAdminLoans();
+}
+async function deleteLoan(id) {
+  if (!confirm(`Delete loan #${id}?`)) return; await api('DELETE', `/loans/${id}`); loadAdminLoans();
+}
+
+function viewLoan(l, isAdmin) {
+  document.getElementById('loanModalTitle').textContent = `Loan #${l.id}`;
+  document.getElementById('loanModalBody').innerHTML = `
+    ${isAdmin?`<div class="modal-row"><span>Applicant</span><span>${l.userName} — ${l.userEmail}</span></div>`:''}
+    <div class="modal-row"><span>Amount</span><span class="mono">${fmt(l.amount)}</span></div>
+    <div class="modal-row"><span>Interest Rate</span><span class="mono">${l.annualInterestRate}% p.a.</span></div>
+    <div class="modal-row"><span>Term</span><span>${l.termMonths} months</span></div>
+    <div class="modal-row"><span>Monthly Payment</span><span class="mono">${fmt(l.monthlyPayment)}</span></div>
+    <div class="modal-row"><span>Total Payment</span><span class="mono">${fmt(l.totalPayment)}</span></div>
+    <div class="modal-row"><span>Total Interest</span><span class="mono">${fmt(l.totalInterest)}</span></div>
+    <div class="modal-row"><span>Purpose</span><span>${l.purpose}</span></div>
+    <div class="modal-row"><span>Status</span><span class="badge b-${l.status.toLowerCase()}">${l.status}</span></div>
+    <div class="modal-row"><span>Applied</span><span>${new Date(l.appliedAt).toLocaleString()}</span></div>
+  `;
+  openModal('loanModal');
+}
+
+function openEdit(l, isAdmin) {
+  document.getElementById('editId').value = l.id;
+  document.getElementById('editAmount').value = l.amount;
+  document.getElementById('editTerm').value = l.termMonths;
+  document.getElementById('editPurpose').value = l.purpose;
+  const rg = document.getElementById('editRateGroup');
+  if (isAdmin) { rg.style.display='block'; document.getElementById('editRate').value = l.annualInterestRate; }
+  else rg.style.display='none';
+  openModal('editModal');
+}
+
+async function submitEdit() {
+  const id = parseInt(document.getElementById('editId').value);
+  const isAdmin = currentUser.role === 'Admin';
+  const body = {
+    Amount: parseFloat(document.getElementById('editAmount').value),
+    TermMonths: parseInt(document.getElementById('editTerm').value),
+    Purpose: document.getElementById('editPurpose').value,
+    InterestRate: isAdmin ? parseFloat(document.getElementById('editRate').value) : null
+  };
+  const { ok, data } = await api('PUT', `/loans/${id}`, body);
+  if (!ok) return flash('editAlert', data.message || 'Update failed.', 'err');
+  closeModal('editModal');
+  if (isAdmin) loadAdminLoans(); else loadMyLoans();
+}
+
+async function loadUsers() {
+  const { ok, data } = await api('GET', '/admin/users');
+  const tb = document.getElementById('usersBody');
+  if (!ok) return;
+  tb.innerHTML = data.map(u => `<tr>
+    <td class="mono">#${u.id}</td><td>${u.fullName}</td>
+    <td style="color:var(--muted);font-size:.83rem">${u.email}</td>
+    <td><span class="badge b-${u.role.toLowerCase()}">${u.role}</span></td>
+    <td style="color:var(--muted);font-size:.78rem">${new Date(u.createdAt).toLocaleDateString()}</td>
+    <td>${u.id!==currentUser.id
+      ?`<button class="btn btn-ghost btn-sm" onclick="toggleRole(${u.id},'${u.role}')">Make ${u.role==='Admin'?'User':'Admin'}</button>`
+      :'<span style="font-size:.75rem;color:var(--muted)">You</span>'
+    }</td>
+  </tr>`).join('');
+}
+
+async function toggleRole(id, current) {
+  await api('PUT', `/admin/users/${id}/role`, { Role: current==='Admin'?'User':'Admin' }); loadUsers();
+}
+
+async function saveRate() {
+  const rate = parseFloat(document.getElementById('sRate').value);
+  const { ok, data } = await api('PUT', '/admin/settings', { InterestRate: rate });
+  if (!ok) return flash('settingsAlert', data.message || 'Failed.', 'err');
+  currentRate = rate; document.getElementById('displayRate').textContent = rate;
+  flash('settingsAlert', `Rate updated to ${rate}% p.a.`, 'ok');
+}
+
+function v(id) { return document.getElementById(id).value.trim(); }
+function fmt(n) { return '₦'+Number(n).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function flash(id, msg, type) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.className = `alert alert-${type} show`;
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function maybeClose(id, e) { if (e.target === document.getElementById(id)) closeModal(id); }
+</script>
+</body>
+</html>

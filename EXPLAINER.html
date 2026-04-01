@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Understanding LoanApp — Beginner Guide</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #1c1c1e;
+      --muted: #6b6b6b;
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --accent: #2a6049;
+      --accent-light: #e8f4ef;
+      --border: #e8e5df;
+      --yellow: #fef9e7;
+      --yellow-border: #f4d03f;
+      --blue: #eaf2fb;
+      --blue-border: #3498db;
+      --red: #fdedec;
+      --red-border: #e74c3c;
+    }
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--ink);
+      color: #fff;
+      padding: 60px 32px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-family: 'Lora', serif;
+      font-size: 2.6rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .hero p { font-size: 1.1rem; opacity: .65; max-width: 520px; margin: 0 auto; }
+
+    /* ── TOC ── */
+    .toc {
+      max-width: 720px;
+      margin: 36px auto 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+    }
+    .toc h2 { font-family: 'Lora', serif; font-size: 1.1rem; margin-bottom: 12px; color: var(--accent); }
+    .toc ol { padding-left: 20px; }
+    .toc li { margin-bottom: 6px; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    /* ── SECTIONS ── */
+    section {
+      max-width: 720px;
+      margin: 48px auto 0;
+      padding: 0 20px;
+    }
+    section h2 {
+      font-family: 'Lora', serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+    section h3 {
+      font-family: 'Lora', serif;
+      font-size: 1.15rem;
+      margin: 24px 0 8px;
+      color: var(--accent);
+    }
+    section p { margin-bottom: 14px; font-size: 1rem; }
+
+    /* ── CALLOUT BOXES ── */
+    .callout {
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 18px 0;
+      font-size: .95rem;
+      border-left: 4px solid;
+    }
+    .callout.info  { background: var(--blue);   border-color: var(--blue-border); }
+    .callout.warn  { background: var(--yellow); border-color: var(--yellow-border); }
+    .callout.tip   { background: var(--accent-light); border-color: var(--accent); }
+    .callout.caution { background: var(--red); border-color: var(--red-border); }
+    .callout strong { display: block; margin-bottom: 4px; }
+
+    /* ── CODE ── */
+    pre {
+      background: #1e2023;
+      color: #d4d4d4;
+      border-radius: 10px;
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-size: .88rem;
+      line-height: 1.7;
+      margin: 14px 0;
+    }
+    code { font-family: 'Fira Code', 'Courier New', monospace; }
+    p code, li code {
+      background: #eaeaea;
+      color: #c0392b;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: .88em;
+    }
+
+    /* ── DIAGRAM ── */
+    .diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+      margin: 24px 0;
+      font-size: .9rem;
+      text-align: center;
+    }
+    .diag-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      min-width: 120px;
+    }
+    .diag-box .icon { font-size: 1.8rem; }
+    .diag-box .lbl { margin-top: 4px; font-weight: 600; font-size: .82rem; }
+    .diag-box .sub { font-size: .74rem; color: var(--muted); }
+    .diag-arrow { font-size: 1.4rem; color: var(--accent); padding: 0 10px; }
+
+    /* ── ENDPOINT TABLE ── */
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .9rem; }
+    th { background: var(--accent); color: #fff; padding: 10px 14px; text-align: left; }
+    td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+    tr:nth-child(even) { background: var(--bg); }
+    .method {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: .78rem;
+      font-family: monospace;
+    }
+    .get  { background: #d1ecf1; color: #0c5460; }
+    .post { background: #d4edda; color: #155724; }
+    .put  { background: #fff3cd; color: #856404; }
+    .del  { background: #f8d7da; color: #721c24; }
+
+    /* ── CONCEPT CARDS ── */
+    .concept-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+    @media (max-width: 560px) { .concept-grid { grid-template-columns: 1fr; } }
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .concept-card .ct { font-size: 1.4rem; margin-bottom: 6px; }
+    .concept-card strong { display: block; font-size: .95rem; margin-bottom: 4px; }
+    .concept-card span { font-size: .85rem; color: var(--muted); }
+
+    footer {
+      text-align: center;
+      padding: 48px 20px 32px;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Understanding LoanApp 💰</h1>
+  <p>A beginner's guide to how this C# fullstack loan application works — from frontend to backend to math.</p>
+</div>
+
+<!-- TOC -->
+<div class="toc">
+  <h2>📋 Table of Contents</h2>
+  <ol>
+    <li><a href="#what">What is this app?</a></li>
+    <li><a href="#stack">The technology stack</a></li>
+    <li><a href="#how">How the app works (the flow)</a></li>
+    <li><a href="#backend">The Backend — C# ASP.NET Core</a></li>
+    <li><a href="#frontend">The Frontend — HTML/CSS/JS</a></li>
+    <li><a href="#math">The loan math explained</a></li>
+    <li><a href="#api">API Endpoints reference</a></li>
+    <li><a href="#concepts">Key programming concepts used</a></li>
+    <li><a href="#next">What to learn next</a></li>
+  </ol>
+</div>
+
+<!-- 1. WHAT -->
+<section id="what">
+  <h2>1. What is this app?</h2>
+  <p>LoanApp is a <strong>fullstack web application</strong> that allows users to:</p>
+  <ul style="padding-left:20px; margin-bottom:14px">
+    <li>Apply for a loan by filling out a form</li>
+    <li>Calculate monthly repayments without applying</li>
+    <li>View, approve, reject, or delete loan applications</li>
+  </ul>
+  <p><em>Fullstack</em> means the app has two parts working together:</p>
+  <div class="concept-grid">
+    <div class="concept-card">
+      <div class="ct">🖥️</div>
+      <strong>Frontend (what you see)</strong>
+      <span>The web page you interact with in your browser. Built with HTML, CSS, and JavaScript.</span>
+    </div>
+    <div class="concept-card">
+      <div class="ct">⚙️</div>
+      <strong>Backend (the engine)</strong>
+      <span>A C# program running on your computer that stores data and does calculations. The browser talks to it via HTTP.</span>
+    </div>
+  </div>
+  <div class="callout info">
+    <strong>ℹ️ In-Memory Storage</strong>
+    This app stores loans in memory (like a list in RAM). That means all data is lost when you stop the server. A real app would use a database like SQL Server or PostgreSQL.
+  </div>
+</section>
+
+<!-- 2. STACK -->
+<section id="stack">
+  <h2>2. The Technology Stack</h2>
+  <p>Here's every tool and technology this app uses:</p>
+
+  <h3>Backend</h3>
+  <table>
+    <tr><th>Technology</th><th>What it does</th></tr>
+    <tr><td><strong>C#</strong></td><td>The programming language. Modern, fast, and strongly typed.</td></tr>
+    <tr><td><strong>.NET 8</strong></td><td>The runtime that executes C# code. Like the engine under the hood.</td></tr>
+    <tr><td><strong>ASP.NET Core</strong></td><td>A framework for building web servers (APIs) in C#.</td></tr>
+    <tr><td><strong>Minimal API</strong></td><td>A lightweight way to define API routes with very little code.</td></tr>
+  </table>
+
+  <h3>Frontend</h3>
+  <table>
+    <tr><th>Technology</th><th>What it does</th></tr>
+    <tr><td><strong>HTML</strong></td><td>Defines the structure and content of the page.</td></tr>
+    <tr><td><strong>CSS</strong></td><td>Makes everything look good — colors, fonts, layout.</td></tr>
+    <tr><td><strong>Vanilla JavaScript</strong></td><td>Sends requests to the backend and updates the page dynamically.</td></tr>
+    <tr><td><strong>Fetch API</strong></td><td>A built-in JS feature for making HTTP requests to the backend.</td></tr>
+  </table>
+</section>
+
+<!-- 3. HOW IT WORKS -->
+<section id="how">
+  <h2>3. How the App Works</h2>
+  <p>Here's the complete journey when a user submits a loan application:</p>
+
+  <div class="diagram">
+    <div class="diag-box">
+      <div class="icon">👤</div>
+      <div class="lbl">User</div>
+      <div class="sub">Fills form<br/>in browser</div>
+    </div>
+    <div class="diag-arrow">→</div>
+    <div class="diag-box">
+      <div class="icon">📄</div>
+      <div class="lbl">HTML Page</div>
+      <div class="sub">JS collects<br/>form data</div>
+    </div>
+    <div class="diag-arrow">→</div>
+    <div class="diag-box">
+      <div class="icon">🌐</div>
+      <div class="lbl">HTTP Request</div>
+      <div class="sub">POST /loans<br/>JSON body</div>
+    </div>
+    <div class="diag-arrow">→</div>
+    <div class="diag-box">
+      <div class="icon">⚙️</div>
+      <div class="lbl">C# Backend</div>
+      <div class="sub">Validates &amp;<br/>calculates</div>
+    </div>
+    <div class="diag-arrow">→</div>
+    <div class="diag-box">
+      <div class="icon">💾</div>
+      <div class="lbl">Memory Store</div>
+      <div class="sub">Loan saved<br/>in a List&lt;&gt;</div>
+    </div>
+  </div>
+
+  <p>The backend then sends back a <strong>JSON response</strong> with the saved loan data. JavaScript reads it and shows a success message to the user.</p>
+
+  <div class="callout tip">
+    <strong>💡 What is JSON?</strong>
+    JSON (JavaScript Object Notation) is a simple text format for sending data between programs. It looks like this: <code>{"name":"Amaka","amount":500000}</code>. Both JavaScript and C# can read and write it easily.
+  </div>
+</section>
+
+<!-- 4. BACKEND -->
+<section id="backend">
+  <h2>4. The Backend — C# ASP.NET Core</h2>
+  <p>The backend lives in <code>Program.cs</code>. Let's break down its main parts:</p>
+
+  <h3>Setting up the server</h3>
+  <pre><code>var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton&lt;LoanStore&gt;();
+builder.Services.AddCors(...);
+var app = builder.Build();</code></pre>
+  <p>This creates the web server. <code>AddSingleton&lt;LoanStore&gt;()</code> means we create one shared <code>LoanStore</code> instance for the whole app — our in-memory "database".</p>
+
+  <h3>Defining a route (API endpoint)</h3>
+  <pre><code>app.MapPost("/loans", (LoanApplication req, LoanStore store) =>
+{
+    var loan = store.Add(req);
+    return Results.Created($"/loans/{loan.Id}", loan);
+});</code></pre>
+  <p>This says: <em>"When someone sends a POST request to /loans, run this function."</em> The <code>req</code> parameter is automatically filled from the JSON body of the request.</p>
+
+  <h3>Records (data models)</h3>
+  <pre><code>record Loan(int Id, string FullName, decimal Amount, string Status, ...);</code></pre>
+  <p>A <code>record</code> in C# is a clean way to define a data structure. It automatically generates equality checks and a nice <code>ToString()</code>. Think of it as a blueprint for what a loan object looks like.</p>
+
+  <h3>The LoanStore class</h3>
+  <pre><code>class LoanStore {
+    private readonly List&lt;Loan&gt; _loans = new();
+    public Loan Add(LoanApplication req) { ... }
+    public List&lt;Loan&gt; GetAll() => _loans.ToList();
+}</code></pre>
+  <p>This is the "database." It holds a <code>List&lt;Loan&gt;</code> and has methods to get, add, update, and delete loans. When the server stops, this list disappears from memory.</p>
+</section>
+
+<!-- 5. FRONTEND -->
+<section id="frontend">
+  <h2>5. The Frontend — HTML/CSS/JS</h2>
+  <p>The frontend lives in <code>wwwroot/index.html</code>. It's a single file with all three technologies embedded.</p>
+
+  <h3>How it talks to the backend</h3>
+  <pre><code>// JavaScript fetch() sends HTTP requests:
+const response = await fetch('http://localhost:5000/loans', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ FullName: 'Amaka', Amount: 500000, ... })
+});
+const data = await response.json(); // reads the C# response</code></pre>
+  <p>The <code>await</code> keyword means "wait for this to finish before continuing." This is called <strong>asynchronous programming</strong> — the browser doesn't freeze while waiting for the server to respond.</p>
+
+  <h3>CORS — why it's needed</h3>
+  <div class="callout warn">
+    <strong>⚠️ What is CORS?</strong>
+    Browsers block web pages from talking to a different server by default (a security feature). CORS (Cross-Origin Resource Sharing) is the server's way of saying "it's okay, I allow this page to talk to me." That's why we added <code>builder.Services.AddCors()</code> in the backend.
+  </div>
+</section>
+
+<!-- 6. MATH -->
+<section id="math">
+  <h2>6. The Loan Math Explained</h2>
+  <p>The monthly payment is calculated using the standard <strong>amortization formula</strong>:</p>
+
+  <pre><code>Monthly Payment = P × [r(1+r)^n] / [(1+r)^n - 1]
+
+Where:
+  P = Principal (loan amount)
+  r = Monthly interest rate (annual rate ÷ 12 ÷ 100)
+  n = Number of months</code></pre>
+
+  <h3>Example: ₦500,000 at 15% for 12 months</h3>
+  <pre><code>r = 15 / 100 / 12 = 0.0125 (monthly rate)
+n = 12
+
+Monthly Payment = 500000 × [0.0125 × (1.0125)^12]
+                           ─────────────────────────
+                            [(1.0125)^12 - 1]
+
+               = 500000 × 0.09012 = ₦45,062.94</code></pre>
+
+  <div class="callout tip">
+    <strong>💡 Zero Interest?</strong>
+    If the interest rate is 0%, we skip the formula (it would cause a division error) and just divide the amount by the number of months. Simple!
+  </div>
+</section>
+
+<!-- 7. API -->
+<section id="api">
+  <h2>7. API Endpoints Reference</h2>
+  <p>The backend exposes these routes. You can test them with a tool like <strong>Postman</strong> or <strong>curl</strong>:</p>
+  <table>
+    <tr><th>Method</th><th>URL</th><th>What it does</th></tr>
+    <tr>
+      <td><span class="method get">GET</span></td>
+      <td><code>/loans</code></td>
+      <td>Get all loan applications</td>
+    </tr>
+    <tr>
+      <td><span class="method get">GET</span></td>
+      <td><code>/loans/{id}</code></td>
+      <td>Get a single loan by ID</td>
+    </tr>
+    <tr>
+      <td><span class="method post">POST</span></td>
+      <td><code>/loans</code></td>
+      <td>Submit a new loan application</td>
+    </tr>
+    <tr>
+      <td><span class="method put">PUT</span></td>
+      <td><code>/loans/{id}/status</code></td>
+      <td>Update a loan's status (Approve/Reject)</td>
+    </tr>
+    <tr>
+      <td><span class="method del">DELETE</span></td>
+      <td><code>/loans/{id}</code></td>
+      <td>Delete a loan application</td>
+    </tr>
+    <tr>
+      <td><span class="method get">GET</span></td>
+      <td><code>/calculate?amount=&amp;rate=&amp;months=</code></td>
+      <td>Calculate repayment without saving</td>
+    </tr>
+  </table>
+</section>
+
+<!-- 8. CONCEPTS -->
+<section id="concepts">
+  <h2>8. Key Programming Concepts Used</h2>
+  <div class="concept-grid">
+    <div class="concept-card">
+      <div class="ct">🗂️</div>
+      <strong>REST API</strong>
+      <span>A standard way to build web services using HTTP methods (GET, POST, PUT, DELETE) to perform CRUD operations.</span>
+    </div>
+    <div class="concept-card">
+      <div class="ct">🔗</div>
+      <strong>Dependency Injection</strong>
+      <span>The backend automatically provides <code>LoanStore</code> to every route handler that needs it. You don't create it manually.</span>
+    </div>
+    <div class="concept-card">
+      <div class="ct">⏳</div>
+      <strong>Async/Await</strong>
+      <span>JavaScript waits for server responses without freezing the browser using <code>async</code> functions and <code>await</code>.</span>
+    </div>
+    <div class="concept-card">
+      <div class="ct">📦</div>
+      <strong>Singleton Pattern</strong>
+      <span>One shared instance of <code>LoanStore</code> exists for the entire app's lifetime. All requests read and write to the same list.</span>
+    </div>
+    <div class="concept-card">
+      <div class="ct">🔒</div>
+      <strong>Input Validation</strong>
+      <span>The backend checks all inputs before processing — no empty names, no negative amounts, no invalid rates.</span>
+    </div>
+    <div class="concept-card">
+      <div class="ct">📐</div>
+      <strong>Separation of Concerns</strong>
+      <span>The calculator logic is in its own <code>LoanCalculator</code> class, storage in <code>LoanStore</code>, and routes in <code>Program.cs</code>.</span>
+    </div>
+  </div>
+</section>
+
+<!-- 9. NEXT -->
+<section id="next">
+  <h2>9. What to Learn Next</h2>
+  <p>Once you understand this app, here are natural next steps:</p>
+  <ul style="padding-left:20px">
+    <li style="margin-bottom:8px"><strong>Add a real database</strong> — Use SQLite with Entity Framework Core so data persists after restart.</li>
+    <li style="margin-bottom:8px"><strong>Add user authentication</strong> — Let only admins approve or reject loans using JWT tokens.</li>
+    <li style="margin-bottom:8px"><strong>Unit testing</strong> — Write C# tests for <code>LoanCalculator</code> using xUnit to make sure the math is always correct.</li>
+    <li style="margin-bottom:8px"><strong>Deploy to the cloud</strong> — Host the API on Azure App Service or Railway so anyone can access it.</li>
+    <li style="margin-bottom:8px"><strong>React frontend</strong> — Rebuild the frontend in React for a more interactive, component-based UI.</li>
+  </ul>
+
+  <div class="callout tip">
+    <strong>🎉 You built a fullstack app!</strong>
+    Seriously — a working REST API in C# with a live web frontend is not a beginner project. Be proud of it. The concepts here (HTTP, JSON, CRUD, validation, async) are used in every serious web application in the world.
+  </div>
+</section>
+
+<footer>
+  <p>LoanApp · Built with ASP.NET Core 8 &amp; Vanilla JS · For learning purposes</p>
+</footer>
+
+</body>
+</html>

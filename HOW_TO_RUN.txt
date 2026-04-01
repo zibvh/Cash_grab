@@ -1,0 +1,140 @@
+╔══════════════════════════════════════════════════════════════╗
+║           HOW TO RUN LOANAPP v2 — STEP BY STEP              ║
+╚══════════════════════════════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 0: REQUIREMENTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+You need .NET 8 SDK installed.
+
+  Check:   dotnet --version   →  should show 8.x.x
+  Install: https://dotnet.microsoft.com/download/dotnet/8.0
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 1: FOLDER STRUCTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    LoanApp2/
+    ├── LoanApp.csproj
+    ├── Program.cs
+    ├── HOW_TO_RUN.txt       ← you are here
+    └── wwwroot/
+        └── index.html
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 2: RESTORE PACKAGES (first time only)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+This app uses JWT auth and BCrypt. Restore packages first:
+
+    cd LoanApp2
+    dotnet restore
+
+You should see: "Restore complete"
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 3: RUN THE SERVER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    dotnet run
+
+Wait for:
+    Now listening on: http://localhost:5000
+
+Keep this terminal open.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 4: OPEN THE APP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    http://localhost:5000
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 5: DEFAULT ACCOUNTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+One admin account is seeded automatically on startup:
+
+    Email:    admin@loanapp.com
+    Password: admin123
+
+Users can self-register from the app.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+WHAT EACH ROLE CAN DO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ADMIN
+  ├── All Loans     → view all, approve, reject, edit, delete
+  ├── Users         → view all accounts, change roles
+  └── Rate Settings → set interest rate (applies to all new loans)
+
+USER
+  ├── Apply     → submit loan (uses admin-set rate automatically)
+  └── My Loans  → view own applications only
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TYPICAL WORKFLOW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Sign in as admin → Rate Settings → set rate (e.g. 18%)
+2. New tab → register as user → Apply for a loan
+   (18% is applied automatically — user doesn't choose the rate)
+3. Admin tab → All Loans → Approve or Reject
+4. User → My Loans → sees updated status
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STOPPING THE SERVER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Press Ctrl + C in the terminal.
+All in-memory data is lost. Admin account re-creates on next run.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"dotnet: command not found"       → install .NET SDK (STEP 0)
+Package/restore errors            → run: dotnet restore (needs internet)
+"Cannot reach server" in browser  → backend not running (STEP 3)
+Port 5000 in use                  → dotnet run --urls "http://localhost:5100"
+                                    then update const API in index.html
+401 Unauthorized errors           → token expired, sign out and back in
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+API ENDPOINTS REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+All protected routes need: Authorization: Bearer <token>
+
+  POST   /auth/register            Register new user
+  POST   /auth/login               Login → receive JWT token
+  GET    /auth/me                  Current user info
+
+  GET    /admin/rate               Get current interest rate
+  PUT    /admin/rate               Set interest rate  [Admin]
+  GET    /admin/users              List all users  [Admin]
+  PUT    /admin/users/{id}/role    Change role  [Admin]
+
+  GET    /loans                    All loans [Admin] or own [User]
+  GET    /loans/{id}               Single loan
+  POST   /loans                    Apply for loan  [User]
+  PUT    /loans/{id}               Edit loan  [Admin]
+  PUT    /loans/{id}/status        Approve/Reject  [Admin]
+  DELETE /loans/{id}               Delete loan  [Admin]
+  GET    /calculate?amount=&months= Preview repayment (current rate)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  LoanApp v2 · ASP.NET Core 8 · JWT · BCrypt · Vanilla JS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
